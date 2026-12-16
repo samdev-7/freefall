@@ -57,6 +57,11 @@ enum OnboardingRender {
             s.provider = ChatGPTPlan.providerName
             s.model = "default"
         },
+        Shot(name: "1-agent-claude-code", step: .agent) { s in
+            s.agentAccounts = accounts([.codex, .claude])
+            s.provider = "Claude Code"
+            s.model = "sonnet"
+        },
         Shot(name: "1-agent-manual", step: .agent, keyCheck: .done(.refused)) { s in
             s.agentAccounts = accounts([])
             s.provider = "Anthropic"

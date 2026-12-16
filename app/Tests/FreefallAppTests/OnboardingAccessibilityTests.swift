@@ -138,9 +138,9 @@ let expectedLabels: [OnboardingStep: [String]] = [
     #expect(!labels.contains("Use ChatGPT"))
     #expect(labels.contains("No signed-in agent found on this Mac. Set one up below."))
     #expect(labels.contains("OpenAI API key") && labels.contains("Check and save key"))
-    // A Claude sign-in leads to an Anthropic key, never to the Claude plan.
+    // This fork: a Claude sign-in plans through the user's own Claude Code CLI.
     state.agentAccounts = [.codex: .missing, .claude: .signedIn, .antigravity: .missing]
     labels = await spoken(.agent, state).map(\.label)
-    #expect(labels.contains("Add Anthropic key"))
-    #expect(!labels.contains { $0.hasPrefix("Use Claude") })
+    #expect(labels.contains("Use Claude Code"))
+    #expect(!labels.contains("Add Anthropic key"))
 }

@@ -150,7 +150,7 @@ import Testing
 
     @Test func claudeLeadsToAnAPIKeyNotItsPlan() {
         // Anthropic does not let other apps route requests through a Claude plan.
-        #expect(AgentCLI.claude.route == .manual("Anthropic"))
+        #expect(AgentCLI.claude.route == .provider("Claude Code"))
         #expect(AgentCLI.codex.route == .provider(ChatGPTPlan.providerName))
         #expect(AgentCLI.antigravity.route == .manual("Gemini"))
         for cli in AgentCLI.allCases {
