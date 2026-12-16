@@ -145,6 +145,15 @@ freefall run --live --text "search for Jev in the browser" \
   --provider openrouter:anthropic/claude-haiku-5.5 --decider openai:gpt-6-luna
 ```
 
+Plan with your own Claude Code CLI instead of an API key (personal use; this fork only). Freefall runs `claude -p` with no tools, no MCP servers and no settings, plugins or CLAUDE.md, and pre-starts the next process so later steps skip CLI start-up:
+
+```bash
+claude auth status                  # must say loggedIn: true
+freefall run --dry-run --text "open a new Safari tab" --provider claude-code:sonnet --decider local
+```
+
+`claude-code:` with no model uses the CLI's default. Set `claude_effort` (low by default) or `claude_bin` in `~/.config/freefall/config.toml`.
+
 Talk instead of typing:
 
 ```bash

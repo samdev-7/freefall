@@ -75,6 +75,8 @@ def _key_vendor(spec: str) -> str | None:
         "whisper-local",
         "chatgpt",
         "codex",
+        "claude-code",
+        "claude-cli",
         "parakeet",
         "canary",
         "whisper",
@@ -588,6 +590,29 @@ def chatgpt_plan_check(cfg: Config, find=None, status=None) -> tuple[str, str | 
     return line, fix
 
 
+def claude_code_check(cfg: Config, find=None, check=None) -> tuple[str, str | None]:
+    """(status line, fix or None) for the `claude-code:` provider. Runs only
+    `claude auth status` and reports its category, never its output."""
+    from . import accounts
+    from .providers import claude_code
+
+    exe = (find or claude_code.find_claude)(cfg)
+    selected = split_spec(cfg.provider)[0] in ("claude-code", "claude-cli")
+    if not exe:
+        return (
+            "Claude Code CLI not found (optional: provider claude-code:)",
+            claude_code.INSTALL_HINT if selected else None,
+        )
+    cli = next(c for c in accounts.CLIS if c.id == "claude")
+    state = (check or (lambda: accounts.check(cli)))()
+    words = {accounts.SIGNED_IN: "signed in"}.get(state, f"not usable ({state})")
+    line = f"Claude Code CLI at {exe}, {words}" + ("; selected" if selected else "; use it with --provider claude-code:")
+    fix = None
+    if selected and state != accounts.SIGNED_IN:
+        fix = f"claude-code: is selected but the Claude Code CLI is {words}. {claude_code.SIGN_IN_HINT}"
+    return line, fix
+
+
 def agent_accounts_check(detect=None) -> list[str]:
     """`codex login status`, `claude auth status` and `agy login --status`, at
     once, each with a deadline; categories only, no credential file opened."""
@@ -669,6 +694,8 @@ def cmd_doctor(args) -> int:
     print(f"Voice (speech-to-text): {voice_line}")
     plan_line, plan_fix = chatgpt_plan_check(cfg)
     print(f"ChatGPT plan: {plan_line}")
+    cc_line, cc_fix = claude_code_check(cfg)
+    print(f"Claude Code: {cc_line}")
     print("Agent CLIs signed in on this Mac (their own status command only):")
     for line in agent_accounts_check():
         print(f"  {line}")
@@ -676,6 +703,8 @@ def cmd_doctor(args) -> int:
     up = _local_up(local)
     if "signed in with ChatGPT" in plan_line:
         up.add("chatgpt")  # the user's ChatGPT plan is a usable model with no key
+    if ", signed in" in cc_line:
+        up.add("claude-code")
     fixes = doctor_fixes(perms, keys, up, cfg, _host_app(), selection)
     if failed_pings:
         fixes.append(f"Check the ping results above for {', '.join(failed_pings)}. Verify the model name and access.")
@@ -685,6 +714,8 @@ def cmd_doctor(args) -> int:
         fixes.append(voice_fix)
     if plan_fix:
         fixes.append(plan_fix)
+    if cc_fix:
+        fixes.append(cc_fix)
     for note in doctor_notes(cfg):
         print(f"\nNote: {note}")
     if not fixes:
